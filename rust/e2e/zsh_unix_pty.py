@@ -29,7 +29,9 @@ def check(name, ok, detail=""):
     results.append(bool(ok))
     print(f"  {'ok  ' if ok else 'FAIL'} {name}" + (f"\n{detail}" if detail and not ok else ""), flush=True)
     if not ok and os.environ.get("GITHUB_ACTIONS"):
-        print(f"::error::{name}", flush=True)
+        # job logs need sign-in; an annotation can be read through the API, so it carries the detail
+        seen = " | ".join(l.strip() for l in str(detail).splitlines() if l.strip())[-900:]
+        print(f"::error::{name}: {seen}".replace("%", "%25").replace("\r", "%0D"), flush=True)
 
 
 def call(obj, timeout=60):
