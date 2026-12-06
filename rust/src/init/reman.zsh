@@ -232,22 +232,44 @@ zle -N __reman_insert_fix
 # What a key did before reman bound it, by reman's widget (its first key): Alt-F's forward-word
 # (which zsh-autosuggestions also uses to accept a word), Alt-N's own, for when reman has nothing
 # to do with it.
-typeset -gA __reman_prev_widget __reman_seq_prev
+typeset -gA __reman_prev_widget __reman_seq_prev __reman_keys_want
+# A key is bound in the keymap in use and in both emacs and viins, so `bindkey -v` / `bindkey -e`
+# after reman (or oh-my-zsh's vi-mode) keeps it.
 __reman_bind() {
-  local w=${${(z)"$(bindkey "$1")"}[2]}
-  [[ $w == (__reman_*|undefined-key) || -n ${__reman_prev_widget[$2]} ]] || __reman_prev_widget[$2]=$w
-  # what this key did, to give it back if reman stops using it
-  (( ${+__reman_seq_prev[$1]} )) || __reman_seq_prev[$1]=${w:#(__reman_*|undefined-key)}
-  bindkey "$1" $2
+  local km w k
+  local -U kms=(${${(z)"$(bindkey -lL main)"}[3]} emacs viins)
+  for km in $kms; do
+    w=${${(z)"$(bindkey -M $km "$1")"}[2]}
+    k="$km $1"
+    if [[ $w != (__reman_*|undefined-key) ]]; then
+      # what this key did, to give it back if reman stops using it (and, in the keymap in use, to
+      # fall back on when reman has nothing to do)
+      __reman_seq_prev[$k]=$w
+      [[ $km == $kms[1] ]] && __reman_prev_widget[$2]=$w
+    elif (( ! ${+__reman_seq_prev[$k]} )); then
+      __reman_seq_prev[$k]=
+    fi
+    bindkey -M $km "$1" $2
+  done
+  __reman_keys_want[$1]=$2
 }
 # give every key reman took back what it did before (reman's keys changed in `reman settings`)
 __reman_unbind_all() {
   local s
   for s in ${(k)__reman_seq_prev}; do
-    if [[ -n ${__reman_seq_prev[$s]} ]]; then bindkey "$s" ${__reman_seq_prev[$s]}; else bindkey -r "$s"; fi
+    if [[ -n ${__reman_seq_prev[$s]} ]]; then bindkey -M ${s%% *} "${s#* }" ${__reman_seq_prev[$s]}; else bindkey -M ${s%% *} -r "${s#* }"; fi
   done
-  __reman_seq_prev=() __reman_prev_widget=()
+  __reman_seq_prev=() __reman_prev_widget=() __reman_keys_want=()
 }
+# Once, at the first prompt: what .zshrc loaded after reman (oh-my-zsh's key bindings,
+# history-substring-search on Up, `bindkey -v`) may have taken reman's keys; they come back, and
+# what took them is what they fall back on.
+__reman_keys_keep() {
+  add-zsh-hook -d precmd __reman_keys_keep
+  local s
+  for s in ${(k)__reman_keys_want}; do __reman_bind "$s" ${__reman_keys_want[$s]}; done
+}
+add-zsh-hook precmd __reman_keys_keep
 # reman's keys changed in `reman settings`: taken up at the next prompt (one file-time test)
 __reman_config="__CONFIG__"
 __reman_keystamp="${TMPDIR:-/tmp}/.reman-keys-$$"

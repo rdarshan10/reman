@@ -14,6 +14,9 @@ fastembed = { version = "7.1.0", default-features = false, features = ["ort-down
 nucleo-matcher = "0.3.1"
 parking_lot = "0.12.5"
 ratatui = "0.30.2"
+# ratatui's own crossterm, read through poll() instead of mio: on macOS mio's kqueue can't watch a
+# terminal opened as /dev/tty, so the finder (zsh's widgets run it on </dev/tty) quit on the first key
+crossterm = { version = "0.29", features = ["use-dev-tty"] }
 unicode-width = "0.2"
 regex = "1.13.1"
 rusqlite = { version = "0.40.2", features = ["bundled"] }

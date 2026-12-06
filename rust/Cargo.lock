@@ -467,6 +467,7 @@ dependencies = [
  "crossterm_winapi",
  "derive_more",
  "document-features",
+ "filedescriptor",
  "mio",
  "parking_lot",
  "rustix",
@@ -2474,6 +2475,7 @@ version = "0.3.7"
 dependencies = [
  "anyhow",
  "clap",
+ "crossterm",
  "dirs 7.0.0",
  "ed25519-dalek",
  "fastembed",

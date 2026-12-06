@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **zsh on macOS: Up (and Ctrl-R, Tab) did nothing.** The finder reads keys from the terminal zsh hands it as `/dev/tty`, which macOS can't watch the way reman's key reader did, so it quit on the spot. It now reads the terminal in a way macOS supports.
+- zsh: reman's keys now hold in vi mode too (`bindkey -v` before or after reman), and survive what `.zshrc` loads after reman, such as oh-my-zsh's key bindings or history-substring-search on Up. Turning a key off in `reman settings` gives back exactly what that `.zshrc` had on it.
+
 ## v0.3.7
 
 ### Changes you'll notice

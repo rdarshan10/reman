@@ -36,3 +36,16 @@ jobs:
           }
       - name: Build
         run: cargo build --release
+      # zsh in a real pty: the finder on Up (both forms), Ctrl-R and Tab, with oh-my-zsh, macOS's
+      # own key setup and vi mode. On macOS this is where a key reader that can't watch /dev/tty shows.
+      - uses: actions/setup-python@v5
+        if: runner.os != 'Windows'
+        with:
+          python-version: "3.12"
+      - name: zsh in a real terminal
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          command -v zsh >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zsh; }
+          python -m pip install --quiet pyte
+          python e2e/zsh_unix_pty.py
