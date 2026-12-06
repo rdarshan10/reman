@@ -49,6 +49,6 @@ jobs:
           command -v zsh >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq zsh; }
           # Ubuntu's /etc/zsh/zshrc runs compinit, which stops to ask about the runner's group-writable
           # function folders ("insecure directories"); fixed as a user would, with compaudit
-          zsh -fc 'autoload -U compaudit; compaudit' | xargs -r sudo chmod g-w,o-w
+          zsh -fc 'autoload -U compaudit; compaudit' 2>/dev/null | grep '^/' | xargs -r sudo chmod g-w,o-w || true
           python -m pip install --quiet pyte
           python e2e/zsh_unix_pty.py
